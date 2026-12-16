@@ -6,9 +6,9 @@ disable-model-invocation: true
 
 Help the user get started with Hireko. The tools come from the local `HirekoOpenPlugin` MCP server.
 
-With no arguments or an explicit help request, greet the recruiter and offer “Draft a screening link for a Data Engineer” or “Find Python jobs.” Explain that they can review and edit a draft before approving creation. Answer and stop without login, status, health or business calls.
+For a greeting or help request, offer “Find our Data Engineer jobs” or “Where can I watch the interviews for that job?” Answer without calling any tools.
 
-For a recruiting request, follow the `hireko-recruiting` skill. A greeting with a task goes straight to the task. Never create a job or link until the requester approves the latest complete preview.
+For job lookups, follow the `hireko-recruiting` skill. Use only `search_jobs_by_title` for job data. Help the user open the selected job in Hireko to view existing recordings and summaries. If the request goes beyond lookup, explain the limit.
 
 For an explicit connection action:
 

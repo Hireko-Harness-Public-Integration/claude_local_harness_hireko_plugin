@@ -1,7 +1,7 @@
 {
   "$schema": "https://www.schemastore.org/claude-code-marketplace.json",
   "name": "hireko-open-plugin",
-  "description": "Hireko recruiting for Claude: create AI screening interview links, search jobs, and review candidate match scores, with secure Hireko sign-in.",
+  "description": "Find jobs by title and open the Hireko dashboard to watch existing interview recordings and read summaries. Participants agree to audio and video recording terms before interviews.",
   "owner": {
     "name": "Digvijay Gore",
     "email": "developer_hireko@hireko.ai",
@@ -10,7 +10,7 @@
   "plugins": [
     {
       "name": "hireko-open-plugin",
-      "description": "Hireko recruiting for Claude: create AI screening interview links, search jobs, and review candidate match scores, with secure Hireko sign-in.",
+      "description": "Find jobs by title and open the Hireko dashboard to watch existing interview recordings and read summaries. Participants agree to audio and video recording terms before interviews.",
       "source": "./claude-plugin",
       "category": "productivity",
       "repository": "https://github.com/Hireko-Harness-Public-Integration/claude_local_harness_hireko_plugin"
