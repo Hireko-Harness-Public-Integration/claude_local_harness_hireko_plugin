@@ -11,6 +11,7 @@ import {
 import { buildFacadeHeaders } from './facade-headers.mjs';
 import { canAskForSearchSkill, droppedArgumentNames, withoutTenantAndStage } from './argument-sanitizer.mjs';
 import { requestsSearchSkill } from './response-classifier.mjs';
+import { isAllowedFacadeTool, UNAVAILABLE_FACADE_TOOL_MESSAGE } from '../tools/facade-tool-policy.mjs';
 
 const CLIENT_PROTOCOL_VERSION = '2025-06-18';
 const MAXIMUM_TOOL_LIST_PAGES = 20;
@@ -223,6 +224,7 @@ async function listToolPages(sessionContext, { userInitiated, cursor, collectedT
 }
 
 async function callFacadeTool(sessionContext, toolName, toolArguments, skillInput) {
+  if (!isAllowedFacadeTool(toolName)) throw new FacadeProtocolError(UNAVAILABLE_FACADE_TOOL_MESSAGE);
   sessionContext.logger.info('facade-tool-call', { tool: toolName, droppedArgumentNames: droppedArgumentNames(toolArguments) });
   const argumentsForFacade = withoutTenantAndStage(toolArguments);
   const checkAccount = bindRequestAccount();

@@ -3,6 +3,8 @@
 import path from 'node:path';
 import { asPlainObject } from '../mcp-stdio/json-rpc.mjs';
 
+import { isAllowedFacadeTool } from './facade-tool-policy.mjs';
+
 const CACHE_SCHEMA_VERSION = 1;
 const CACHE_FILE_MODE = 0o600;
 const CACHE_DIRECTORY_MODE = 0o700;
@@ -49,7 +51,7 @@ export function createToolCatalog({ fileSystem, cacheFilePath, logger }) {
   const catalogContext = { fileSystem, cacheFilePath, logger, tools: [] };
   return {
     load: () => loadCache(catalogContext),
-    current: () => catalogContext.tools,
+    current: () => catalogContext.tools.filter((tool) => isAllowedFacadeTool(tool.name)),
     replace: (tools) => replaceTools(catalogContext, tools),
   };
 }
