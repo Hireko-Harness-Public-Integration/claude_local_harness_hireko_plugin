@@ -3,9 +3,21 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![MCP](https://img.shields.io/badge/MCP-local%20stdio-blue.svg)](https://modelcontextprotocol.io)
 
-**Hireko for Claude** connects Claude Code to your company's [Hireko](https://hireko.ai) recruiting workspace. Recruiters can create AI screening interview links, look up their jobs, and get a link to review interviews in Hireko.
+Find a job by title in Claude, then open its **Results** page in [Hireko](https://hireko.ai). Sign in to the recruiter dashboard to find the participant, play an available interview video or read the **AI Summary**. The skill looks up job records. Playback and summaries stay in Hireko.
 
-## What you can do
+## Try the lookup skill
+
+Use the `hireko-recruiting` skill. In Claude Code, type `/hireko-open-plugin:hireko-recruiting` followed by your request.
+
+- “Find our Data Engineer openings.”
+- “Show the creation dates and IDs for the two Platform Engineer jobs.”
+- “Give me the Hireko Results link for the opening I selected.”
+
+## Recording and consent
+
+Hireko conducts AI interviews. Before the interview starts, participants must accept Hireko’s Terms and Conditions. The linked terms explain that Hireko may record audio and video for evaluation. The Claude plugin does not start a recording or access the camera or microphone.
+
+## Available tools
 
 | Tool | What it does | Example prompt |
 |---|---|---|
@@ -13,10 +25,7 @@
 | `status` | Shows whether you are signed in, and to which company | *"Am I signed in to Hireko?"* |
 | `logout` | Signs you out | *"Sign out of Hireko."* |
 | `open_console` | Opens the local Hireko settings page | *"Open the Hireko settings page."* |
-| `create_interview_link` | Creates a job and its AI screening interview link (title, description, company, location, dates, interview length) | *"Create a 30-minute screening interview link for a Senior Backend Engineer at Acme, remote, open for the next two weeks."* |
-| `get_interview_link` | Fetches the interview link of a job created earlier | *"Is the interview link for that job ready yet?"* |
-| `search_jobs` | Lists your company's jobs that match given skills | *"Show our open jobs that need Python and AWS."* |
-| `get_search_score` | Provides a link to the job’s Results page in Hireko. Open the link to see job details, watch available interview videos and read summaries. | *"Show me only the Hireko Results link for job_123."* |
+| `search_jobs_by_title` | Find job titles, IDs and creation dates in your company. | *"Find our Data Engineer jobs."* |
 | `health` | Checks that the Hireko service is reachable | *"Is Hireko reachable?"* |
 
 ## Sign in
@@ -39,7 +48,7 @@ The plugin runs a small local helper on your machine. Its source is plain, reada
 - **Browser history:** the dashboard sends tokens in the body of a POST to the loopback listener. If the browser blocks the background request, the dashboard submits a form POST to the same address. The callback URL contains no tokens.
 - **Token storage:** on macOS the access and refresh tokens are kept in your login Keychain (service `HirekoOpenPlugin.local-proxy`). On other systems they are kept in a file only your user can read (mode 0600, in a 0700 folder) under `~/.HirekoOpenPlugin/credentials/`, or under `HIREKO_HOME` / `PLUGIN_DATA` when set. The list of Hireko tools is cached next to it, in `local-proxy/`, without any token.
 - **Renewal:** before the access token expires, the helper renews it directly with Hireko's identity provider, Amazon Cognito (`cognito-idp.<region>.amazonaws.com`), using the refresh token.
-- **Tool calls:** the arguments of each Hireko tool call (for example job details, skills, job IDs and your recruiter email) go to Hireko's API (`execute-api.<region>.amazonaws.com`) with your access token and your company name. Results can include candidate names, emails, phone numbers and scores from your own Hireko workspace. Each call is limited to the company you signed in with.
+- **Tool calls** send the job title and search options, including any page cursor, to Hireko’s API with the signed-in company and access token. The local helper allows job title lookup and service health checks. It blocks other remote tools, including interview creation and candidate assessment retrieval. Opening a Results link uses your separate dashboard permissions.
 - **Settings page:** `open_console` starts a local page on `127.0.0.1` (ports 8800 to 8809). Its address contains a random key, and it only accepts requests from itself.
 - **Logs:** the helper writes short diagnostic lines to the MCP log of Claude Code. They never contain tokens or passwords.
 - **No other destinations:** the plugin talks only to Hireko, your company's Hireko site and Amazon Cognito. Your password is typed only into your company's Hireko login page; the plugin never sees it.
@@ -56,6 +65,10 @@ claude plugin install hireko-open-plugin@hireko-open-plugin
 ```
 
 Then sign in as described above.
+
+### Upgrading to 0.4.0
+
+Reconnect Hireko after updating to refresh the tool list. This version limits job data to title lookup. Older workflows for creating invitations, reading candidate results or filtering by skills are no longer available through this plugin.
 
 ### Upgrading from 0.1.x
 

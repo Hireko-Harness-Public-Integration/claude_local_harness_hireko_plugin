@@ -1,6 +1,18 @@
-# Hireko for Claude
+# Hireko for Claude Code
 
-This repository publishes the **Hireko** plugin for Claude. It connects Claude to your company's [Hireko](https://hireko.ai) recruiting workspace, so recruiters can create AI screening interview links, search their jobs, and get a link to the job’s Results page in Hireko. Open the link to see job details, watch available interview videos and read summaries.
+Find a job by title in Claude, then open its **Results** page in [Hireko](https://hireko.ai). Sign in to the recruiter dashboard to find the participant, play an available interview video or read the **AI Summary**. The skill looks up job records. Playback and summaries stay in Hireko.
+
+## Try the lookup skill
+
+Use the `hireko-recruiting` skill. In Claude Code, type `/hireko-open-plugin:hireko-recruiting` followed by your request.
+
+- “Find our Data Engineer openings.”
+- “Show the creation dates and IDs for the two Platform Engineer jobs.”
+- “Give me the Hireko Results link for the opening I selected.”
+
+## Recording and consent
+
+Hireko conducts AI interviews. Before the interview starts, participants must accept Hireko’s Terms and Conditions. The linked terms explain that Hireko may record audio and video for evaluation. The Claude plugin does not start a recording or access the camera or microphone.
 
 The plugin itself is in [`claude-plugin/`](claude-plugin/). Its [README](claude-plugin/README.md) covers the tools, how sign-in works, and exactly what data is sent where.
 

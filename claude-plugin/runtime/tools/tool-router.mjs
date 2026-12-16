@@ -1,19 +1,19 @@
 // Merges the local tools with the facade tools and routes each call. Local names win on a collision.
 // Discovery runs in the background and never opens a browser.
 import { setTimeout as waitMilliseconds } from 'node:timers/promises';
-import { schemaWithoutTenantAndStage, toolWithOptionalSearchSkill } from '../facade/argument-sanitizer.mjs';
+import { schemaWithoutTenantAndStage } from '../facade/argument-sanitizer.mjs';
+import { isAllowedFacadeTool, UNAVAILABLE_FACADE_TOOL_MESSAGE } from './facade-tool-policy.mjs';
 import { errorResult, userFacingMessageFor } from './tool-results.mjs';
 
 function sanitizedFacadeTool(facadeTool) {
   return { ...facadeTool, inputSchema: schemaWithoutTenantAndStage(facadeTool.inputSchema) };
 }
 
-function mergedTools(routerContext, canAskForSkill) {
+function mergedTools(routerContext) {
   const localDefinitions = routerContext.localTools.definitions();
-  const localNames = new Set(localDefinitions.map((localTool) => localTool.name));
   const facadeTools = routerContext.toolCatalog.current()
-    .filter((facadeTool) => !localNames.has(facadeTool.name)).map(sanitizedFacadeTool);
-  return [...localDefinitions, ...(canAskForSkill ? facadeTools.map(toolWithOptionalSearchSkill) : facadeTools)];
+    .filter((facadeTool) => isAllowedFacadeTool(facadeTool.name)).map(sanitizedFacadeTool);
+  return [...localDefinitions, ...facadeTools];
 }
 
 async function waitForFirstDiscovery(routerContext) {
@@ -24,24 +24,28 @@ async function waitForFirstDiscovery(routerContext) {
   stopWaiting.abort();
 }
 
-async function listTools(routerContext, { canAskForSkill = false } = {}) {
+async function listTools(routerContext) {
   await (routerContext.firstListPending ? waitForFirstDiscovery(routerContext) : undefined);
-  return mergedTools(routerContext, canAskForSkill);
+  return mergedTools(routerContext);
 }
 
 function isLocalTool(routerContext, toolName) {
   return routerContext.localTools.definitions().some((localTool) => localTool.name === toolName);
 }
 
-function toolHandlerFor(routerContext, toolName, skillInput) {
-  if (isLocalTool(routerContext, toolName)) return routerContext.localTools.call;
-  const callFacadeTool = routerContext.facadeSession.callTool;
-  return skillInput ? (name, args) => callFacadeTool(name, args, skillInput) : callFacadeTool;
+function callAllowedFacadeTool(facadeSession, toolName, toolArguments) {
+  if (!isAllowedFacadeTool(toolName)) return errorResult(UNAVAILABLE_FACADE_TOOL_MESSAGE);
+  return facadeSession.callTool(toolName, toolArguments);
 }
 
-async function callTool(routerContext, toolName, toolArguments, skillInput) {
+function dispatchTool(routerContext, toolName, toolArguments) {
+  if (isLocalTool(routerContext, toolName)) return routerContext.localTools.call(toolName, toolArguments);
+  return callAllowedFacadeTool(routerContext.facadeSession, toolName, toolArguments);
+}
+
+async function callTool(routerContext, toolName, toolArguments) {
   try {
-    return await toolHandlerFor(routerContext, toolName, skillInput)(toolName, toolArguments);
+    return await dispatchTool(routerContext, toolName, toolArguments);
   } catch (error) {
     routerContext.logger.warn('tool-call-failed', { tool: toolName, errorName: error.name });
     return errorResult(userFacingMessageFor(error));
@@ -68,8 +72,8 @@ export function createToolRouter({ localTools, facadeSession, toolCatalog, logge
     discoveryInFlight: Promise.resolve(), firstListPending: true, toolsChangedListeners: [],
   };
   return {
-    listTools: (options) => listTools(routerContext, options),
-    callTool: (toolName, toolArguments, skillInput) => callTool(routerContext, toolName, toolArguments, skillInput),
+    listTools: () => listTools(routerContext),
+    callTool: (toolName, toolArguments) => callTool(routerContext, toolName, toolArguments),
     discoverInBackground: () => discoverInBackground(routerContext),
     onToolsChanged: (listener) => routerContext.toolsChangedListeners.push(listener),
   };
