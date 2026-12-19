@@ -51,7 +51,7 @@ Hireko's handling of this data is described in the [Hireko privacy policy](https
 For local sign-in, add this marketplace in Claude Code.
 
 ```bash
-claude plugin marketplace add Hireko-Harness-Public-Integration/claude_local_harness_hireko_plugin
+claude plugin marketplace add https://github.com/Hireko-Harness-Public-Integration/claude_local_harness_hireko_plugin.git
 claude plugin install hireko-open-plugin@hireko-open-plugin
 ```
 
@@ -66,3 +66,7 @@ Version 0.1.x connected through Claude's built-in connector sign-in. From 0.2.0 
 - Hireko: [hireko.ai](https://hireko.ai)
 - Support: `developer_hireko@hireko.ai`
 - License: [MIT](LICENSE)
+
+---
+
+<sub>Hireko team · Lohith [@lohithrn](https://github.com/lohithrn) · [LinkedIn](https://www.linkedin.com/in/lookforlohith/)</sub>
